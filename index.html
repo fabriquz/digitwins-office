@@ -128,24 +128,6 @@ path.lit{stroke-opacity:1!important;stroke-width:3.6!important}
 circle.sock.lit{r:6}
 .tile.lit{border-color:var(--c);transform:translateY(-3px);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),0 20px 40px -22px var(--c)}
 .tile.lit .img::after{opacity:.85}
-.fp{margin:8px 0 56px}
-.fp-grid{display:grid;gap:16px}
-@media(min-width:900px){.fp-grid{grid-template-columns:1.45fr 1fr 1fr}}
-.fp-c{position:relative;text-align:left;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);transition:transform .2s,box-shadow .2s;width:100%}
-.fp-c:hover{transform:translateY(-3px);box-shadow:0 20px 40px -24px rgba(10,26,48,.45)}
-.fp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.fp-n{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--faint)}
-.fp-step{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
-.fp-step .tp-b{width:22px;height:22px;display:inline-grid;place-items:center;color:#fff}
-.fp-c h3{font-size:26px;font-weight:800;letter-spacing:-.02em}
-.fp-c p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
-.fp-c .go{margin-top:auto;align-self:flex-end;width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
-.fp-c.main{background:linear-gradient(160deg,var(--navy-2),var(--navy));border:0;color:#fff;padding:28px}
-.fp-c.main h3{color:#fff;font-size:clamp(30px,3.4vw,40px)}
-.fp-c.main p{color:#C9D6E8;font-size:15.5px}
-.fp-c.main .fp-n,.fp-c.main .fp-step{color:#9FB3CF}
-.fp-c.main .go{background:#22A6C9;color:#fff}
-.fp-new,.tag.new{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#EA580C;color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.02em}
 .leaf.lit{background:#fff;border-color:var(--c);box-shadow:0 8px 18px -12px var(--c)}
 .phero:not(:has(.ph-r)){grid-template-columns:1fr;padding:26px 32px}
 .phero:not(:has(.ph-r)) .ph-l{max-width:none;grid-template-columns:auto 1fr;align-items:center;gap:14px 28px}
@@ -1258,7 +1240,6 @@ const TOPIC_ICONS = {
   yonetim: c => S('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>', c),
   uretim: c => S('<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>', c)
 };
-const NEW_LBL = { tr: 'Yeni', uz: 'Yangi', ru: 'Новинка', en: 'New' };
 const ARROW = S('<path d="M5 12h14M13 6l6 6-6 6"/>', 'ico-sm');
 const CHECK = S('<path d="M20 6L9 17l-5-5"/>', 'ico-sm');
 
@@ -1591,20 +1572,7 @@ function renderHome() {
   };
   const groups = `<div class="side left">${mk('platformlar', 'l')}${mk('etkinlikler', 'l')}</div><div class="side right">${mk('akademi', 'r')}${mk('danismanlik', 'r')}</div>`;
 
-  const featured = (() => {
-    const H = { tr: ['Platformlarımız', 'Kur, yatırımcı çek, yönet'], uz: ['Platformalarimiz', 'Tashkil et, investor jalb qil, boshqar'], ru: ['Наши платформы', 'Создать, привлечь инвесторов, управлять'], en: ['Our Platforms', 'Set up, attract investors, manage'] }[state.lang];
-    const D = {
-      iqfounder: { tr: 'Bir sanayi bölgesinin kurulumunu şirket kuruluşundan parsel satışına kadar adım adım yönetir.', uz: 'Sanoat zonasini tashkil etishni kompaniya ro‘yxatidan o‘tishdan uchastkalar sotuvigacha bosqichma-bosqich boshqaradi.', ru: 'Пошагово ведёт создание промзоны: от регистрации компании до продажи участков.', en: 'Runs the setup of an industrial zone step by step, from company formation to plot sales.' },
-      iqinvest: { tr: 'Boş parselleri ve hazır tesisleri yatırımcıya gösterir, doğru yatırımcıyı bulur.', uz: 'Bo‘sh uchastkalar va tayyor obyektlarni investorga ko‘rsatadi, to‘g‘ri investorni topadi.', ru: 'Показывает инвесторам свободные участки и готовые объекты, находит нужного инвестора.', en: 'Shows vacant plots and ready facilities to investors and finds the right investor.' },
-      iqpark: { tr: 'Sanayi bölgesini tek panelden yönetir.', uz: 'Sanoat zonasini yagona paneldan boshqaradi.', ru: 'Управляет промзоной из единой панели.', en: 'Manages the industrial zone from a single panel.' }
-    };
-    const card = (id, i) => { const it = PAGES.find(p => p.id === id); if (!it) return '';
-      return `<button class="fp-c${i === 0 ? ' main' : ''}" onclick="navigate('${id}')">
-        <span class="fp-top"><span class="fp-step"><span class="tp-b tp-${it.topic}">${TOPIC_ICONS[it.topic]('ico-xs')}</span>${t(TOPIC_LABELS[it.topic])}</span>${i === 0 ? `<span class="fp-new">${t(NEW_LBL)}</span>` : `<span class="fp-n">0${i + 1}</span>`}</span>
-        <h3>${t(it.title)}</h3><p>${t(D[id])}</p><span class="go">${ARROW}</span></button>`; };
-    return `<section class="fp"><div class="sec-head"><div><span class="eyebrow">${H[0]}</span><h2>${H[1]}</h2></div></div>
-      <div class="fp-grid">${['iqfounder', 'iqinvest', 'iqpark'].map(card).join('')}</div></section>`; })();
-  return hero + featured + `
+  return hero + `
   <section id="bolumler" style="scroll-margin-top:90px">
     <div class="sec-head">
       <div><span class="eyebrow">DigiTwins</span><h2>${dict.sectionsHeader}</h2></div>
@@ -1883,7 +1851,6 @@ function tileHtml(it) {
           <div class="tags">
             ${(it.sharedTopics || [it.topic]).map(tp => `<span class="tpl"><span class="tp-b tp-${tp}">${TOPIC_ICONS[tp]('ico-xs')}</span>${t(TOPIC_LABELS[tp])}</span>`).join('')}
             ${it.partner ? `<span class="tag neutral">${it.partner}</span>` : ''}
-            ${it.id === 'iqfounder' ? `<span class="tag new">${t(NEW_LBL)}</span>` : ''}
           </div>
           <h2 class="ttl"><span class="lf"></span>${t(it.title)}</h2>
           <p>${t(it.subtitle)}</p>
