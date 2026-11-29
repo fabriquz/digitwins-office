@@ -374,6 +374,10 @@ main{flex:1;width:100%}
 .tchip:hover,.tchip.on{border-color:var(--ink);box-shadow:var(--sh-1)}
 .leaf{transition:opacity .2s,border-color .15s,background .15s,transform .15s}
 .tree.hl .leaf:not(.on){opacity:.22}
+.tree .bnode,.tree .snode,.tree #branches{transition:opacity .25s,filter .25s}
+.tree.hl .bnode,.tree.hl .snode{opacity:.2;filter:grayscale(1)}
+.tree.hl #branches{opacity:.18}
+.tree.hl .leaf.on{transform:scale(1.04)}
 .tree.hl .leaf.on{border-color:var(--c);background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
 .grp.l .leaf .tps{margin:0 2px 0 0}
 
@@ -1687,7 +1691,7 @@ function drawSynapses(tp) {
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     const qx = mx + (cx - mx) * .35, qy = Math.min(a.y, b.y) - 40 - Math.abs(a.x - b.x) * .08;
     const d = `M${a.x} ${a.y} Q${qx} ${qy} ${b.x} ${b.y}`, id = `sy${i}_${j}`, dur = (1.6 + ((i + j) % 3) * .5).toFixed(1);
-    out += `<path id="${id}" d="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-opacity=".45" stroke-dasharray="2 5"/>`
+    out += `<path id="${id}" d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-opacity=".8" stroke-dasharray="5 5" stroke-linecap="round"/>`
          + `<circle r="3.2" fill="${c}"><animateMotion dur="${dur}s" repeatCount="indefinite"><mpath href="#${id}"/></animateMotion></circle>`
          + `<circle r="2.2" fill="${c}" opacity=".6" visibility="hidden"><set attributeName="visibility" to="visible" begin="${(dur / 2).toFixed(1)}s"/><animateMotion dur="${dur}s" begin="${(dur / 2).toFixed(1)}s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1"><mpath href="#${id}"/></animateMotion></circle>`;
   }
