@@ -397,6 +397,15 @@ main{flex:1;width:100%}
 .lchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-family:var(--mono);font-size:11.5px;font-weight:600;color:#ECFDF5}
 .lchip .ico-sm{color:#86EFAC}
 .lay-a{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#047857;flex-shrink:0}
+.mstrip{position:relative;z-index:1;display:flex;align-items:center;gap:16px;width:100%;padding:16px 22px;border-radius:22px;color:#fff;background:radial-gradient(circle at 88% -20%,rgba(34,166,201,.35),transparent 45%),linear-gradient(135deg,#172554,#1E40AF 60%,#1D4ED8);box-shadow:0 18px 40px -22px rgba(30,64,175,.8),inset 0 1px 0 rgba(255,255,255,.15)}
+.mstrip .lay-badge{width:50px;height:50px;background:linear-gradient(135deg,#60A5FA,#1D4ED8);box-shadow:0 0 0 6px rgba(255,255,255,.1),0 0 20px rgba(96,165,250,.5)}
+.mstrip .lay-badge .ico{width:22px;height:22px}
+.mstrip .lay-t b{color:#fff}
+.mstrip .lay-t small{color:#DBEAFE}
+.mstrip .lchip{cursor:pointer;font-size:13px;padding:8px 16px;color:#fff;transition:background .2s}
+.mstrip .lchip:hover{background:rgba(255,255,255,.22)}
+@media(max-width:699px){.mstrip{flex-wrap:wrap}.mstrip .lay-chips{width:100%}}
+@media(min-width:700px){.mstrip{grid-column:1/-1;grid-row:2;margin-top:36px}.tree .layer{grid-row:3!important;margin-top:14px!important}}
 @media(max-width:699px){.layer{flex-wrap:wrap}.lay-chips{order:3;width:100%}.lay-a{display:none}}
 @media(min-width:700px){
   .layer{grid-column:1/-1;grid-row:2;margin-top:36px}
@@ -1554,7 +1563,7 @@ function renderHome() {
   const mk = (dk, side) => {
     const div = DIVISIONS[dk];
     const allItems = PAGES.filter(p => p.division === dk && !p.layer);
-    const items = allItems;
+    const items = allItems.filter(i => i.group !== 'fabrika');
     const subs = [...new Set(items.map(i => i.group).filter(Boolean))];
     const body = subs.length
       ? `<div class="subs">${subs.map(g => `
@@ -1586,6 +1595,11 @@ function renderHome() {
           <span><b>DigiTwins</b><span class="s">OPERATIONAL SOLUTIONS</span></span>
         </div>
         <div class="groups">${groups}</div>
+        <div class="mstrip">
+          <span class="lay-badge">${TOPIC_ICONS.uretim('ico')}</span>
+          <span class="lay-t"><b>ERP · MES</b><small>${t(TOPIC_LABELS.uretim)}</small></span>
+          <span class="lay-chips"><button class="lchip" onclick="navigate('erp')">ERP</button><button class="lchip" onclick="navigate('mes')">MES</button></span>
+        </div>
         <button class="layer" onclick="navigate('greencarbon')">
           <svg class="lay-wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C150 8 300 8 450 24 S750 44 900 18 S1110 6 1200 22 V40Z" fill="rgba(255,255,255,.07)"/><path d="M0 40 C200 20 380 30 560 30 S900 12 1200 32 V40Z" fill="rgba(255,255,255,.06)"/></svg>
           <span class="lay-badge">${S('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>', 'ico')}<em>CO₂</em></span>
