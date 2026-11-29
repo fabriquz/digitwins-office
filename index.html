@@ -1555,7 +1555,7 @@ function renderHome() {
   const DT_IDS = ['iqfounder', 'iqinvest', 'iqpark'];
   const LEAF_LOGO = { erp: { src: 'assets/partners/uyumsoft.svg', k: 'ERP' }, mes: { src: 'assets/partners/trex.png', dk: true, k: 'MES' } };
   const leaf = it => { const tps = it.sharedTopics || [it.topic];
-    return `<button class="leaf" data-tp="${tps.join(' ')}" onclick="navigate('${it.id}')" onmouseenter="hlTopic('${tps[0]}', true)" onmouseleave="hlTopic(null, true)"><span class="lf"></span>${LEAF_LOGO[it.id] ? `<span class="lt lt-logo" aria-label="${t(it.title)}"><span class="lg-k">${LEAF_LOGO[it.id].k}</span><span class="lg-img ${LEAF_LOGO[it.id].dk ? 'dk' : ''}"><img src="${LEAF_LOGO[it.id].src}" alt="${t(it.title)}"></span></span>` : `<span class="lt${DT_IDS.includes(it.id) ? ' lt-dt' : ''}">${DT_IDS.includes(it.id) ? DT_MINI : ''}${MAP_SHORT[it.id] ? MAP_SHORT[it.id][state.lang] : t(it.title)}</span>`}<span class="tps">${tps.map(tp => `<span class="tp-b tp-${tp}" title="${t(TOPIC_LABELS[tp])}">${TOPIC_ICONS[tp]('ico-xs')}</span>`).join('')}</span></button>`; };
+    return `<button class="leaf" data-tp="${tps.join(' ')}" onclick="navigate('${it.id}')" onmouseenter="hlTopic('${tps[0]}', true)" onmouseleave="hlTopic(null, true)"><span class="lf"></span>${LEAF_LOGO[it.id] && !it.mesLeaf ? `<span class="lt lt-logo" aria-label="${t(it.title)}"><span class="lg-k">${LEAF_LOGO[it.id].k}</span><span class="lg-img ${LEAF_LOGO[it.id].dk ? 'dk' : ''}"><img src="${LEAF_LOGO[it.id].src}" alt="${t(it.title)}"></span></span>` : `<span class="lt${DT_IDS.includes(it.id) ? ' lt-dt' : ''}">${DT_IDS.includes(it.id) ? DT_MINI : ''}${MAP_SHORT[it.id] ? MAP_SHORT[it.id][state.lang] : t(it.title)}</span>`}<span class="tps">${tps.map(tp => `<span class="tp-b tp-${tp}" title="${t(TOPIC_LABELS[tp])}">${TOPIC_ICONS[tp]('ico-xs')}</span>`).join('')}</span></button>`; };
   const legend = `<div class="topics">${Object.keys(TOPIC_LABELS).map(tp => `<button class="tchip" data-tp="${tp}" onclick="hlTopic('${tp}')" onmouseenter="hlTopic('${tp}', true)" onmouseleave="hlTopic(null, true)"><span class="tp-b tp-${tp}">${TOPIC_ICONS[tp]('ico-xs')}</span>${t(TOPIC_LABELS[tp])}</button>`).join('')}</div>`;
   const SH_AK = ['bolge-kurulumu', 'bolge-tanitim-satis', 'bolge-yonetimi'], SH_DN = ['danismanlik-kurulum', 'yatirimci-cekme', 'danismanlik-yonetim'];
   const SH_CAP = { tr: 'Akademi + Danışmanlık', en: 'Academy + Consulting', ru: 'Академия + Консалтинг', uz: 'Akademiya + Konsalting' };
@@ -1563,7 +1563,8 @@ function renderHome() {
   const mk = (dk, side) => {
     const div = DIVISIONS[dk];
     const allItems = PAGES.filter(p => p.division === dk && !p.layer);
-    const items = allItems.filter(i => i.group !== 'fabrika');
+    const erpi = allItems.find(i => i.id === 'erp');
+    const items = allItems.filter(i => i.group !== 'fabrika').concat(erpi ? [{ ...erpi, id: 'erp', title: { tr: 'ERP · MES', uz: 'ERP · MES', ru: 'ERP · MES', en: 'ERP · MES' }, mesLeaf: true }] : []);
     const subs = [...new Set(items.map(i => i.group).filter(Boolean))];
     const body = subs.length
       ? `<div class="subs">${subs.map(g => `
@@ -1595,11 +1596,6 @@ function renderHome() {
           <span><b>DigiTwins</b><span class="s">OPERATIONAL SOLUTIONS</span></span>
         </div>
         <div class="groups">${groups}</div>
-        <div class="mstrip">
-          <span class="lay-badge">${TOPIC_ICONS.uretim('ico')}</span>
-          <span class="lay-t"><b>ERP · MES</b><small>${t(TOPIC_LABELS.uretim)}</small></span>
-          <span class="lay-chips"><button class="lchip" onclick="navigate('erp')">ERP</button><button class="lchip" onclick="navigate('mes')">MES</button></span>
-        </div>
         <button class="layer" onclick="navigate('greencarbon')">
           <svg class="lay-wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C150 8 300 8 450 24 S750 44 900 18 S1110 6 1200 22 V40Z" fill="rgba(255,255,255,.07)"/><path d="M0 40 C200 20 380 30 560 30 S900 12 1200 32 V40Z" fill="rgba(255,255,255,.06)"/></svg>
           <span class="lay-badge">${S('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>', 'ico')}<em>CO₂</em></span>
