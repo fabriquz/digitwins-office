@@ -406,15 +406,15 @@ main{flex:1;width:100%}
 .mstrip .lchip:hover{background:rgba(255,255,255,.22)}
 @media(max-width:699px){.mstrip{flex-wrap:wrap}.mstrip .lay-chips{width:100%}}
 @media(min-width:700px){.mstrip{grid-column:1/-1;grid-row:2;margin-top:36px}.tree .layer{grid-row:3!important;margin-top:14px!important}}
-#pv{position:fixed;z-index:60;width:290px;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 24px 50px -18px rgba(10,26,48,.45);pointer-events:none;opacity:0;transform:translateY(6px) scale(.97);transition:opacity .18s,transform .18s}
+#pv{position:fixed;z-index:60;width:220px;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 24px 50px -18px rgba(10,26,48,.45);pointer-events:none;opacity:0;transform:translateY(6px) scale(.97);transition:opacity .18s,transform .18s}
 #pv.on{opacity:1;transform:none}
-#pv .pv-img{height:130px;background:var(--tint);position:relative}
+#pv .pv-img{height:64px;background:var(--tint);position:relative}
 #pv .pv-img img{width:100%;height:100%;object-fit:cover;display:block}
 #pv .pv-img::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,26,48,.55),transparent 60%)}
-#pv .pv-t{position:absolute;left:14px;bottom:10px;z-index:1;color:#fff;font-family:var(--display);font-weight:800;font-size:18px}
-#pv .pv-b{padding:12px 14px 14px;display:grid;gap:6px}
-#pv .pv-b p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
-#pv .pv-go{font-size:12px;font-weight:600;color:var(--brand);display:inline-flex;align-items:center;gap:6px}
+#pv .pv-t{position:absolute;left:10px;bottom:6px;z-index:1;color:#fff;font-family:var(--display);font-weight:800;font-size:14px}
+#pv .pv-b{padding:8px 10px 9px;display:grid;gap:4px}
+#pv .pv-b p{margin:0;font-size:12px;line-height:1.4;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pv .pv-go{font-size:11px;font-weight:600;color:var(--brand);display:inline-flex;align-items:center;gap:6px}
 @media(max-width:699px),(hover:none){#pv{display:none}}
 @media(max-width:699px){.layer{flex-wrap:wrap}.lay-chips{order:3;width:100%}.lay-a{display:none}}
 @media(min-width:700px){
@@ -1650,7 +1650,7 @@ function pvShow(lf) {
   else { it = PAGES.find(p => p.id === id); if (!it) return; title = t(it.title); txt = pvFirst(it.summary) || t(it.subtitle); }
   let pv = document.getElementById('pv'); if (!pv) { pv = document.createElement('div'); pv.id = 'pv'; document.body.appendChild(pv); }
   pv.innerHTML = `<div class="pv-img"><img src="${it.img}" alt="" onerror="this.src=FALLBACK"><span class="pv-t">${title}</span></div><div class="pv-b"><p>${txt}</p><span class="pv-go">${PV_MORE[state.lang]} ${ARROW}</span></div>`;
-  const r = lf.getBoundingClientRect(), W = 290, H = pv.offsetHeight || 250, vw = innerWidth, vh = innerHeight;
+  const r = lf.getBoundingClientRect(), W = 220, H = pv.offsetHeight || 160, vw = innerWidth, vh = innerHeight;
   const leftSide = r.left + r.width / 2 < vw / 2;
   let x = leftSide ? r.right + 14 : r.left - W - 14; x = Math.max(12, Math.min(vw - W - 12, x));
   let y = r.top + r.height / 2 - H / 2; y = Math.max(80, Math.min(vh - H - 12, y));
