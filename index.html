@@ -406,6 +406,16 @@ main{flex:1;width:100%}
 .mstrip .lchip:hover{background:rgba(255,255,255,.22)}
 @media(max-width:699px){.mstrip{flex-wrap:wrap}.mstrip .lay-chips{width:100%}}
 @media(min-width:700px){.mstrip{grid-column:1/-1;grid-row:2;margin-top:36px}.tree .layer{grid-row:3!important;margin-top:14px!important}}
+#pv{position:fixed;z-index:60;width:290px;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 24px 50px -18px rgba(10,26,48,.45);pointer-events:none;opacity:0;transform:translateY(6px) scale(.97);transition:opacity .18s,transform .18s}
+#pv.on{opacity:1;transform:none}
+#pv .pv-img{height:130px;background:var(--tint);position:relative}
+#pv .pv-img img{width:100%;height:100%;object-fit:cover;display:block}
+#pv .pv-img::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,26,48,.55),transparent 60%)}
+#pv .pv-t{position:absolute;left:14px;bottom:10px;z-index:1;color:#fff;font-family:var(--display);font-weight:800;font-size:18px}
+#pv .pv-b{padding:12px 14px 14px;display:grid;gap:6px}
+#pv .pv-b p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+#pv .pv-go{font-size:12px;font-weight:600;color:var(--brand);display:inline-flex;align-items:center;gap:6px}
+@media(max-width:699px),(hover:none){#pv{display:none}}
 @media(max-width:699px){.layer{flex-wrap:wrap}.lay-chips{order:3;width:100%}.lay-a{display:none}}
 @media(min-width:700px){
   .layer{grid-column:1/-1;grid-row:2;margin-top:36px}
@@ -1555,7 +1565,7 @@ function renderHome() {
   const DT_IDS = ['iqfounder', 'iqinvest', 'iqpark'];
   const LEAF_LOGO = { erp: { src: 'assets/partners/uyumsoft.svg', k: 'ERP' }, mes: { src: 'assets/partners/trex.png', dk: true, k: 'MES' } };
   const leaf = it => { const tps = it.sharedTopics || [it.topic];
-    return `<button class="leaf" data-tp="${tps.join(' ')}" onclick="navigate('${it.id}')" onmouseenter="hlTopic('${tps[0]}', true)" onmouseleave="hlTopic(null, true)"><span class="lf"></span>${LEAF_LOGO[it.id] && !it.mesLeaf ? `<span class="lt lt-logo" aria-label="${t(it.title)}"><span class="lg-k">${LEAF_LOGO[it.id].k}</span><span class="lg-img ${LEAF_LOGO[it.id].dk ? 'dk' : ''}"><img src="${LEAF_LOGO[it.id].src}" alt="${t(it.title)}"></span></span>` : `<span class="lt${DT_IDS.includes(it.id) ? ' lt-dt' : ''}">${DT_IDS.includes(it.id) ? DT_MINI : ''}${MAP_SHORT[it.id] ? MAP_SHORT[it.id][state.lang] : t(it.title)}</span>`}<span class="tps">${tps.map(tp => `<span class="tp-b tp-${tp}" title="${t(TOPIC_LABELS[tp])}">${TOPIC_ICONS[tp]('ico-xs')}</span>`).join('')}</span></button>`; };
+    return `<button class="leaf" data-id="${it.mesLeaf ? 'erpmes' : it.id}" data-tp="${tps.join(' ')}" onclick="navigate('${it.id}')" onmouseenter="hlTopic('${tps[0]}', true)" onmouseleave="hlTopic(null, true)"><span class="lf"></span>${LEAF_LOGO[it.id] && !it.mesLeaf ? `<span class="lt lt-logo" aria-label="${t(it.title)}"><span class="lg-k">${LEAF_LOGO[it.id].k}</span><span class="lg-img ${LEAF_LOGO[it.id].dk ? 'dk' : ''}"><img src="${LEAF_LOGO[it.id].src}" alt="${t(it.title)}"></span></span>` : `<span class="lt${DT_IDS.includes(it.id) ? ' lt-dt' : ''}">${DT_IDS.includes(it.id) ? DT_MINI : ''}${MAP_SHORT[it.id] ? MAP_SHORT[it.id][state.lang] : t(it.title)}</span>`}<span class="tps">${tps.map(tp => `<span class="tp-b tp-${tp}" title="${t(TOPIC_LABELS[tp])}">${TOPIC_ICONS[tp]('ico-xs')}</span>`).join('')}</span></button>`; };
   const legend = `<div class="topics">${Object.keys(TOPIC_LABELS).map(tp => `<button class="tchip" data-tp="${tp}" onclick="hlTopic('${tp}')" onmouseenter="hlTopic('${tp}', true)" onmouseleave="hlTopic(null, true)"><span class="tp-b tp-${tp}">${TOPIC_ICONS[tp]('ico-xs')}</span>${t(TOPIC_LABELS[tp])}</button>`).join('')}</div>`;
   const SH_AK = ['bolge-kurulumu', 'bolge-tanitim-satis', 'bolge-yonetimi'], SH_DN = ['danismanlik-kurulum', 'yatirimci-cekme', 'danismanlik-yonetim'];
   const SH_CAP = { tr: 'Akademi + Danışmanlık', en: 'Academy + Consulting', ru: 'Академия + Консалтинг', uz: 'Akademiya + Konsalting' };
@@ -1631,6 +1641,25 @@ function renderHome() {
 
 // Aynı konu hattındaki yaprakları vurgular (tıkla: sabitle, üzerine gel: önizle)
 let pinnedTopic = null;
+// Yaprak önizleme kartı (üzerine gelince)
+const PV_MORE = { tr: 'Tıklayın, sayfaya gidin', uz: 'Bosing, sahifaga o‘ting', ru: 'Нажмите, чтобы открыть', en: 'Click to open' };
+const pvFirst = x => { const s = t(x) || ''; const m = s.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : s).trim(); };
+function pvShow(lf) {
+  const id = lf.dataset.id; let it, title, txt;
+  if (id === 'erpmes') { it = PAGES.find(p => p.id === 'erp'); const m = PAGES.find(p => p.id === 'mes'); title = 'ERP · MES'; txt = `${t(it.subtitle)}. ${t(m.subtitle)}.`; }
+  else { it = PAGES.find(p => p.id === id); if (!it) return; title = t(it.title); txt = pvFirst(it.summary) || t(it.subtitle); }
+  let pv = document.getElementById('pv'); if (!pv) { pv = document.createElement('div'); pv.id = 'pv'; document.body.appendChild(pv); }
+  pv.innerHTML = `<div class="pv-img"><img src="${it.img}" alt="" onerror="this.src=FALLBACK"><span class="pv-t">${title}</span></div><div class="pv-b"><p>${txt}</p><span class="pv-go">${PV_MORE[state.lang]} ${ARROW}</span></div>`;
+  const r = lf.getBoundingClientRect(), W = 290, H = pv.offsetHeight || 250, vw = innerWidth, vh = innerHeight;
+  const leftSide = r.left + r.width / 2 < vw / 2;
+  let x = leftSide ? r.right + 14 : r.left - W - 14; x = Math.max(12, Math.min(vw - W - 12, x));
+  let y = r.top + r.height / 2 - H / 2; y = Math.max(80, Math.min(vh - H - 12, y));
+  pv.style.left = x + 'px'; pv.style.top = y + 'px'; requestAnimationFrame(() => pv.classList.add('on'));
+}
+function pvHide() { const pv = document.getElementById('pv'); if (pv) pv.classList.remove('on'); }
+document.addEventListener('mouseover', e => { const lf = e.target.closest && e.target.closest('#tree .leaf'); if (lf) { if (lf !== pvHide.cur) { pvHide.cur = lf; pvShow(lf); } } else if (pvHide.cur) { pvHide.cur = null; pvHide(); } });
+addEventListener('scroll', () => { pvHide.cur = null; pvHide(); }, { passive: true });
+document.addEventListener('click', () => { pvHide.cur = null; pvHide(); });
 function hlTopic(tp, hover) {
   if (!hover) pinnedTopic = pinnedTopic === tp ? null : tp;
   const cur = hover ? (tp || pinnedTopic) : pinnedTopic;
